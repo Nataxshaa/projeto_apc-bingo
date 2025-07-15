@@ -66,8 +66,8 @@ void imprimirCartela(int cartela[5][5]) {
             int num = cartela[i][j];
             if (i == 2 && j == 2) {
                 printf("    "); // Espaço livre no meio da cartela
-            } else if (cartela[i][j] == -1) {
-                 printf("\033[9m%3d\033[0m ", 0);  /* riscado */
+            } else if (cartela[i][j] < 0) {
+                 printf("\033[9m%3d\033[0m ", -cartela[i][j]);  /* riscado */
             } else {
                 printf("%3d ", num); // Imprime o número da cartela
             }
@@ -190,8 +190,10 @@ int main(){
                             printf("\033[1;31mTodos os números já foram sorteados!\033[0m\n");
                             break; // Sai do loop se todos os números já foram sorteados
                         }
+
+                        printf("\n");
                         
-                        printf("\033[1;33mNúmero sorteado: %d\033[0m\n", numeroSorteado);
+                        printf("\033[1;34mNúmero sorteado: %d\033[0m\n", numeroSorteado);
                         sleep(5);
                         
 
@@ -199,7 +201,7 @@ int main(){
                             for (int i = 0; i < 5; i++) {
                                 for (int j = 0; j < 5; j++) {
                                     if (jogadores[jogador].cartela[i][j] == numeroSorteado) {
-                                        jogadores[jogador].cartela[i][j] = -1; // Marca o número como riscado
+                                        jogadores[jogador].cartela[i][j] = -numeroSorteado; // Marca o número como riscado
                                     }
                                 }
                             }
