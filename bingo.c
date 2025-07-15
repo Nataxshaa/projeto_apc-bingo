@@ -10,10 +10,27 @@ struct jogador {
     int bingo;
 };
 
-struct bingo
-{
-    /* data */
-};
+int bolas [75]; // Valores de 1-75 para o sorteio
+int posicao = 0; // Variável para controlar a posição do número sorteado    
+
+void embaralhaBolas(void){
+    for (int i = 0; i < 75; i++){
+        bolas[i] = i + 1; // Preenche o array com números de 1 a 75
+    }
+
+    for (int i = 0; i < 75; i++) {
+        int j = rand() % 75; // Gera um índice aleatório
+        // Troca os valores de bolas[i] e bolas[j]
+        int temp = bolas[i];
+        bolas[i] = bolas[j];
+        bolas[j] = temp;
+    }
+}
+
+int sorteioNumero(void) {
+    if (posicao >= 75) return -1; // Retorna -1 se todos os números já foram sorteados
+    return bolas[posicao++]; // Retorna o próximo número sorteado e incrementa a posição
+}
 
 void gerarCartela(int cartela[5][5]){
     for (int i = 0; i < 5; i++) { // i de linha 
@@ -49,6 +66,8 @@ void imprimirCartela(int cartela[5][5]) {
             int num = cartela[i][j];
             if (i == 2 && j == 2) {
                 printf("    "); // Espaço livre no meio da cartela
+            } else if (cartela[i][j] == -1) {
+                 printf("\033[9m%3d\033[0m ", 0);  /* riscado */
             } else {
                 printf("%3d ", num); // Imprime o número da cartela
             }
@@ -57,7 +76,50 @@ void imprimirCartela(int cartela[5][5]) {
     }
     printf("\n"); // Linha em branco após a cartela
 }
-int main() {
+
+void limparTela() {
+    system("clear"); // Se estiver no Windows, use system("cls");
+}
+
+void pausa() {
+    printf("Pressione ENTER para continuar o sorteio..\n");
+    while (getchar() != '\n'); // Espera o usuário pressionar ENTER
+}   
+
+int temBingo(int c[5][5])
+{
+    /* ---------- linhas ---------- */
+    for (int i = 0; i < 5; i++) {
+        int completa = 1;
+        for (int j = 0; j < 5; j++) {
+            if (i == 2 && j == 2) continue;      // FREE
+            if (c[i][j] != -1) { completa = 0; break; }
+        }
+        if (completa) return 1;
+    }
+
+    /* ---------- colunas ---------- */
+    for (int j = 0; j < 5; j++) {
+        int completa = 1;
+        for (int i = 0; i < 5; i++) {
+            if (i == 2 && j == 2) continue;      // FREE
+            if (c[i][j] != -1) { completa = 0; break; }
+        }
+        if (completa) return 1;
+    }
+
+    /* ---------- diagonais ---------- */
+    int diag1 = 1, diag2 = 1;
+    for (int i = 0; i < 5; i++) {
+        if (i != 2 && c[i][i]       != -1) diag1 = 0;   // principal
+        if (i != 2 && c[i][4 - i]   != -1) diag2 = 0;   // secundária
+    }
+    if (diag1 || diag2) return 1;
+
+    /* nenhum bingo encontrado */
+    return 0;
+}
+int main(){
     setlocale(LC_ALL, "pt_BR.UTF-8");
     int opcao = 0;
     struct jogador jogadores[4]; // Array para armazenar até 4 jogadores
@@ -112,8 +174,52 @@ int main() {
 
                         gerarCartela(jogadores[jogador].cartela);
                         imprimirCartela(jogadores[jogador].cartela);
+                    }
+                    printf("\033[1;33mPressione ENTER para começar o sorteio\033[0m\n");
+                    while (getchar() != '\n'); // Espera o usuário pressionar ENTER
+
+                    embaralhaBolas(); // Embaralha as bolas antes de iniciar o sorteio
+                    printf("\033[1;33mSorteio iniciado...\033[0m\n");
+                    sleep(2);
+
+                    int venceu = 0; // Variável para verificar se alguém venceu
+                    
+                    while(1) {
+                        int numeroSorteado = sorteioNumero();
+                        if (numeroSorteado == -1) {
+                            printf("\033[1;31mTodos os números já foram sorteados!\033[0m\n");
+                            break; // Sai do loop se todos os números já foram sorteados
+                        }
                         
-                }
+                        printf("\033[1;33mNúmero sorteado: %d\033[0m\n", numeroSorteado);
+                        sleep(5);
+                        
+
+                        for (int jogador = 0; jogador < totalJogadores; jogador++) {
+                            for (int i = 0; i < 5; i++) {
+                                for (int j = 0; j < 5; j++) {
+                                    if (jogadores[jogador].cartela[i][j] == numeroSorteado) {
+                                        jogadores[jogador].cartela[i][j] = -1; // Marca o número como riscado
+                                    }
+                                }
+                            }
+                            printf("\033[1;33mCartela do %dº Jogador: %s\033[0m\n", jogador + 1, jogadores[jogador].name);
+                            imprimirCartela(jogadores[jogador].cartela); // Imprime a cartela atualizada
+
+                            if (temBingo(jogadores[jogador].cartela)) {
+                                printf("\033[1;32mParabéns %s! Você fez BINGO!\033[0m\n", jogadores[jogador].name);
+                                jogadores[jogador].bingo = 1; // Marca que o jogador fez bingo
+                                int venceu = 1; // Marca que alguém venceu
+                            }
+                        }
+                        if(!venceu) {
+                            printf("ENTER p/ próximo número...\n");
+                            while (getchar() != '\n');
+                        } else {
+                            break; // Sai do loop se alguém fez bingo
+                        }
+                    }
+
                 } else if (seguir == 2) {
                     printf("Voltando ao menu principal...\n");
                     sleep(1);
@@ -123,8 +229,5 @@ int main() {
                 printf("Opção inválida. Tente novamente.\n");
                 break;
             }
-        } while (opcao != 2);
-} //sortear o número e marcar ele na caretla 
-//passo finais 
-// verificar quem ganhou 
-//jogar na tela BINGO.
+    } while (opcao != 2);
+}
