@@ -7,6 +7,12 @@
 struct jogador {
     char name [50];
     int cartela[5][5]; // Matriz para a cartela de bingo
+    int bingo;
+};
+
+struct bingo
+{
+    /* data */
 };
 
 void gerarCartela(int cartela[5][5]){
@@ -118,4 +124,7 @@ int main() {
                 break;
             }
         } while (opcao != 2);
-}//continuar com a lógica de geração de cartelas e jogo e como sair do loop de jogadores cadastradosgit 
+} //sortear o número e marcar ele na caretla 
+//passo finais 
+// verificar quem ganhou 
+//jogar na tela BINGO.
