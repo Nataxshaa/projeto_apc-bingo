@@ -10,47 +10,47 @@ struct jogador {
 };
 
 void gerarCartela(int cartela[5][5]){
-    // imprime bingo
-    char titulo[] = "BINGO"; 
-
-    for (int i = 0; i < 5; i++) {
-        printf(" %c", titulo[i]);
-    }
-    // bingo tradicional é uma cartela 5x5, onde o meio é um espaço livre
-    // B = números de 1 a 15
-    // I = números de 16 a 30
-    // N = números de 31 a 45 (com o meio livre)
-    // G = números de 46 a 60
-    // O = números de 61 a 75
-    // trabalhar nisso.
-    // imprime a cartela dos números 
     for (int i = 0; i < 5; i++) { // i de linha 
         for (int j = 0; j < 5; j++) { // j de coluna 
-            int inicio = j * 15 + 1; // Início do intervalo para cada coluna
-            int fim = inicio + 14; // Fim do intervalo para cada coluna
-            int num; 
-            //cartela[i][j]= rand()%15 + inicio; // Gera um número aleatório dentro do intervalo
             if (i == 2 && j == 2) {
-                cartela[i][j] = 0; // Espaço livre no meio da cartela
-                continue; // Pula para a próxima iteração
+                cartela[i][j] = 0; // Define o espaço livre como 0
+                continue;
             }
+                
+            int inicio = j * 15 + 1; // Início do intervalo para cada coluna
+            int num, repetido;
 
-            int repetido; // Variável para verificar se o número já foi gerado
             do {
                 num = rand() % 15 + inicio; // Gera um número aleatório dentro do intervalo
                 repetido = 0; // Reseta a variável repetido para cada novo número gerado
-                for (int k = 0; k < 1; k++){
+
+                for (int k = 0; k < i; k++){
                     if (cartela[k][j] == num) {
                         repetido = 1;
                         break; // Sai do loop se o número já foi gerado
                     }
-                   
-                } 
-            } while (repetido == 1); // vai verificar se onúmero ja foi gerado
+                }     
+            } while (repetido); // vai verificar se onúmero ja foi gerado
+            cartela[i][j] = num; // Atribui o número gerado à posição da cartela
         }
     }
 }
+void imprimirCartela(int cartela[5][5]) {
+    printf("\033[1;32m%3s %3s %3s %3s %3s\033[0m\n", "B", "I", "N", "G", "O");
 
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            int num = cartela[i][j];
+            if (i == 2 && j == 2) {
+                printf("    "); // Espaço livre no meio da cartela
+            } else {
+                printf("%3d ", num); // Imprime o número da cartela
+            }
+        }
+        printf("\n"); // Fim da linha
+    }
+    printf("\n"); // Linha em branco após a cartela
+}
 int main() {
     setlocale(LC_ALL, "pt_BR.UTF-8");
     int opcao = 0;
@@ -60,11 +60,16 @@ int main() {
     int seguir = 0; // variável para controle de loop após cadastrar jogadores
     
     do {
-         printf("MENU PRINCIPAL \n");
+        printf("\033[1;34m==== Bem vindo ao bingo ====\033[0m\n");
+         printf("\n");
+         printf("\033[1;33mMENU PRINCIPAL\033[0m\n");
          printf("Ecolha uma das opções\n");
          printf("1- Novo Jogador\n");
          printf("2- Sair\n");
          scanf("%d", &opcao);
+         printf("\033[1;33mLoading...\033[0m\n");
+         sleep(1);
+         system("clear"); // Limpa a tela do terminal (Linux/Unix)
          getchar(); // Limpa o buffer do teclado para evitar problemas com fgets
          if (opcao == 1) {
                 do{
@@ -83,37 +88,30 @@ int main() {
                          scanf("%d", &seguir);
                          getchar(); // Limpa o buffer do teclado para evitar problemas com fgets
                         break;
-                    } else (escolha == 'N' || escolha == 'n'); {
+                    }
+                } while ((escolha == 'S' || escolha == 's') && totalJogadores < 4);
+
+                if (escolha == 'N' || escolha == 'n'){
                         printf("Digite 1 para seguir e gerar as cartelas ou 2 para voltar ao menu principal: ");
                         scanf("%d", &seguir);
                         getchar(); // Limpa o buffer do teclado para evitar problemas com fgets
                     }
-                } while ((escolha == 'S' || escolha == 's') && totalJogadores < 4);
-                if (seguir == 1){
-                     printf("Gerando caretlas...\n");
-                    sleep(3);
-                    for (int jogador = 0; jogador < totalJogadores; jogador++){
-                        gerarCartela(jogadores[jogador].cartela);
-                        printf("Cartela do JOgador %d: %s\n", jogador + 1, jogadores[jogador].name);
-                        for (int i = 0; i < 5; i++) {
-                            for (int j = 0; j < 5; j++) {
-                                if (jogadores[jogador].cartela[i][j] == 0);
-                            }
-                        }
-                    }
-                }
-                if (seguir == 1 ){
-                      if (totalJogadores >= 1 && totalJogadores <= 4) {
-                    printf("Gerando cartelas para %d jogadores...\n", totalJogadores);
-                } else {
-                    printf("Número de jogadores insuficientes. Deve ser entre 1 e 4.\n");
-                }
 
-                } else if (seguir == 2) {
-                    printf("Voltando ao menu principal.\n");
-                    sleep(3); // Pausa de 3 segundo para o usuário ler a mensagem
+                if (seguir == 1){
+                     printf("\033[1;33mGerando cartelas...\033[0m\n");
+                    sleep(3);
+
+                    for (int jogador = 0; jogador < totalJogadores; jogador++){
+                         printf("\033[1;33mCartela do %dº Jogador: %s\033[0m\n", jogador + 1, jogadores[jogador].name);
+
+                        gerarCartela(jogadores[jogador].cartela);
+                        imprimirCartela(jogadores[jogador].cartela);
+                        
                 }
-            } else if (opcao == 2) {
+                } else if (seguir == 2) {
+                    printf("Voltando ao menu principal...\n");
+                    sleep(1);
+                }  
                 printf("Saindo do jogo\n");
             } else {
                 printf("Opção inválida. Tente novamente.\n");
