@@ -121,7 +121,7 @@ int temBingo(int cartela[5][5])
     return 0;
 }
 int main(){
-    srand(time(NULL)); // inicializa o gerador de números aleatórios
+    srand(time(NULL)); // inicializa o gerador de números aleatórios em tempo real 
     setlocale(LC_ALL, "pt_BR.UTF-8");
     int opcao = 0;
     struct jogador jogadores[4]; // Array para armazenar até 4 jogadores
