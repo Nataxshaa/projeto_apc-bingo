@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h> // Para a função sleep
+#include <time.h>
 
 struct jogador {
     char name [50];
@@ -66,8 +67,8 @@ void imprimirCartela(int cartela[5][5]) {
             int num = cartela[i][j];
             if (i == 2 && j == 2) {
                 printf("    "); // Espaço livre no meio da cartela
-            } else if (cartela[i][j] < 0) {
-                 printf("\033[9m%3d\033[0m ", -cartela[i][j]);  /* riscado */
+            } else if (cartela[i][j] == -1) {
+                 printf("\033[9m%3d\033[0m ", 0);
             } else {
                 printf("%3d ", num); // Imprime o número da cartela
             }
@@ -86,14 +87,14 @@ void pausa() {
     while (getchar() != '\n'); // Espera o usuário pressionar ENTER
 }   
 
-int temBingo(int c[5][5])
+int temBingo(int cartela[5][5])
 {
     /* ---------- linhas ---------- */
     for (int i = 0; i < 5; i++) {
         int completa = 1;
         for (int j = 0; j < 5; j++) {
             if (i == 2 && j == 2) continue;      // FREE
-            if (c[i][j] != -1) { completa = 0; break; }
+            if (cartela[i][j] != -1) { completa = 0; break; }
         }
         if (completa) return 1;
     }
@@ -103,7 +104,7 @@ int temBingo(int c[5][5])
         int completa = 1;
         for (int i = 0; i < 5; i++) {
             if (i == 2 && j == 2) continue;      // FREE
-            if (c[i][j] != -1) { completa = 0; break; }
+            if (cartela[i][j] != -1) { completa = 0; break; }
         }
         if (completa) return 1;
     }
@@ -111,8 +112,8 @@ int temBingo(int c[5][5])
     /* ---------- diagonais ---------- */
     int diag1 = 1, diag2 = 1;
     for (int i = 0; i < 5; i++) {
-        if (i != 2 && c[i][i]       != -1) diag1 = 0;   // principal
-        if (i != 2 && c[i][4 - i]   != -1) diag2 = 0;   // secundária
+        if (i != 2 && cartela[i][i]       != -1) diag1 = 0;   // principal
+        if (i != 2 && cartela[i][4 - i]   != -1) diag2 = 0;   // secundária
     }
     if (diag1 || diag2) return 1;
 
@@ -120,12 +121,14 @@ int temBingo(int c[5][5])
     return 0;
 }
 int main(){
+    srand(time(NULL)); // inicializa o gerador de números aleatórios
     setlocale(LC_ALL, "pt_BR.UTF-8");
     int opcao = 0;
     struct jogador jogadores[4]; // Array para armazenar até 4 jogadores
     int totalJogadores = 0; // variável para contar o total de jogadores
     char escolha = 'S'; // variável para controle de loop
     int seguir = 0; // variável para controle de loop após cadastrar jogadores
+   
     
     do {
         printf("\033[1;34m==== Bem vindo ao bingo ====\033[0m\n");
@@ -183,7 +186,6 @@ int main(){
                     sleep(2);
 
                     int venceu = 0; // Variável para verificar se alguém venceu
-                    
                     while(1) {
                         int numeroSorteado = sorteioNumero();
                         if (numeroSorteado == -1) {
@@ -194,14 +196,14 @@ int main(){
                         printf("\n");
                         
                         printf("\033[1;34mNúmero sorteado: %d\033[0m\n", numeroSorteado);
-                        sleep(5);
+                      
                         
 
                         for (int jogador = 0; jogador < totalJogadores; jogador++) {
                             for (int i = 0; i < 5; i++) {
                                 for (int j = 0; j < 5; j++) {
                                     if (jogadores[jogador].cartela[i][j] == numeroSorteado) {
-                                        jogadores[jogador].cartela[i][j] = -numeroSorteado; // Marca o número como riscado
+                                        jogadores[jogador].cartela[i][j] = -1; // Marca o número como riscado
                                     }
                                 }
                             }
@@ -211,13 +213,16 @@ int main(){
                             if (temBingo(jogadores[jogador].cartela)) {
                                 printf("\033[1;32mParabéns %s! Você fez BINGO!\033[0m\n", jogadores[jogador].name);
                                 jogadores[jogador].bingo = 1; // Marca que o jogador fez bingo
-                                int venceu = 1; // Marca que alguém venceu
+                                venceu = 1; // Marca que alguém venceu
                             }
                         }
                         if(!venceu) {
                             printf("ENTER p/ próximo número...\n");
                             while (getchar() != '\n');
                         } else {
+                            printf("\033[1;32mFim do jogo!\033[0m\n");
+                            printf("Voltando ao menu principal...\n");
+                            sleep(3);
                             break; // Sai do loop se alguém fez bingo
                         }
                     }
