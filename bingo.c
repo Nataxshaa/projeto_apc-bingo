@@ -20,7 +20,7 @@ void embaralhaBolas(void){
     }
 
     for (int i = 0; i < 75; i++) {
-        int j = rand() % 75; // Gera um índice aleatório
+        int j = rand() % 715; // Gera um índice aleatório
         // Troca os valores de bolas[i] e bolas[j]
         int temp = bolas[i];
         bolas[i] = bolas[j];
@@ -196,6 +196,7 @@ int main(){
                         printf("\n");
                         
                         printf("\033[1;34mNúmero sorteado: %d\033[0m\n", numeroSorteado);
+                        sleep(2);
                       
                         
 
